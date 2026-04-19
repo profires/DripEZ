@@ -1,0 +1,82 @@
+/* Theme variables */
+:root {
+  --surface: #1a1a2e;
+  --card: #16213e;
+  --accent: #4fc3f7;
+  --result: #0d47a1;
+  --text-primary: #e5e7eb;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --border: #4b5563;
+}
+
+body.day-mode {
+  --surface: #f3f4f6;
+  --card: #ffffff;
+  --accent: #0284c7;
+  --result: #0369a1;
+  --text-primary: #1f2937;
+  --text-secondary: #4b5563;
+  --text-muted: #9ca3af;
+  --border: #d1d5db;
+}
+
+/* Day mode overrides for elements that use Tailwind color classes */
+body.day-mode {
+  color: var(--text-primary);
+}
+body.day-mode .text-gray-200 { color: var(--text-primary); }
+body.day-mode .text-gray-400 { color: var(--text-secondary); }
+body.day-mode .text-gray-500 { color: var(--text-muted); }
+body.day-mode .text-gray-600 { color: var(--text-muted); }
+body.day-mode .text-white { color: var(--text-primary); }
+body.day-mode .text-blue-300 { color: var(--accent); }
+body.day-mode .border-gray-600 { border-color: var(--border); }
+body.day-mode .border-blue-400 { border-color: var(--accent); }
+
+body.day-mode input,
+body.day-mode select {
+  background-color: var(--surface);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+body.day-mode #result-card input {
+  background-color: transparent;
+  color: #ffffff;
+}
+
+/* Smooth theme transition */
+body, body * {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Remove number input spinners for cleaner look */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Active titration row highlight */
+.titration-active {
+  background-color: rgba(79, 195, 247, 0.15);
+  font-weight: 600;
+}
+
+/* Dose range warnings */
+.dose-warn-amber {
+  background-color: rgba(255, 183, 77, 0.15);
+  color: #ffb74d;
+}
+.dose-warn-red {
+  background-color: rgba(239, 83, 80, 0.15);
+  color: #ef5350;
+}
+
+/* Smooth transitions for show panel */
+#show-panel {
+  transition: max-height 0.3s ease;
+}

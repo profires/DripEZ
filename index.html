@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DripEZ — IV Drip Rate Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            surface: 'var(--surface)',
+            card: 'var(--card)',
+            accent: 'var(--accent)',
+            result: 'var(--result)',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/custom.css">
+</head>
+<body class="bg-surface min-h-screen text-gray-200 flex flex-col items-center p-4">
+
+  <header class="w-full max-w-md mb-6 flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-accent tracking-wide">DripEZ</h1>
+      <p class="text-gray-400 text-sm mt-1">IV Drip Rate Calculator</p>
+    </div>
+    <button id="theme-toggle" class="p-2 rounded-lg bg-card border border-gray-600 hover:border-accent transition text-xl" title="Toggle day/night mode">
+      🌙
+    </button>
+  </header>
+
+  <main class="w-full max-w-md space-y-3">
+
+    <!-- Drug Selector -->
+    <div class="bg-card rounded-lg p-4">
+      <label class="block text-xs text-gray-400 uppercase tracking-wider mb-1">Drug</label>
+      <select id="drug-select" class="w-full bg-surface text-white rounded px-3 py-2 border border-gray-600 focus:border-accent focus:outline-none">
+        <option value="">— Select Drug —</option>
+      </select>
+      <p id="dose-range-hint" class="text-xs text-gray-500 mt-1 hidden"></p>
+    </div>
+
+    <!-- Patient Weight -->
+    <div class="bg-card rounded-lg p-4" data-field="weight">
+      <label class="block text-xs text-gray-400 uppercase tracking-wider mb-1">Patient Weight</label>
+      <div class="flex gap-2 items-center">
+        <input id="weight-input" type="number" step="any" min="0" placeholder="70"
+               class="flex-1 bg-surface text-white rounded px-3 py-2 border border-gray-600 focus:border-accent focus:outline-none">
+        <select id="weight-unit" class="bg-surface text-accent rounded px-2 py-2 border border-gray-600 text-sm">
+          <option value="kg">kg</option>
+          <option value="lbs">lbs</option>
+        </select>
+      </div>
+      <span class="solve-badge hidden text-xs text-yellow-400 mt-1 inline-block">← Calculated</span>
+    </div>
+
+    <!-- Dose Rate -->
+    <div class="bg-card rounded-lg p-4" data-field="doseRate">
+      <label class="block text-xs text-gray-400 uppercase tracking-wider mb-1">Dose Rate</label>
+      <div class="flex gap-2 items-center">
+        <input id="dose-input" type="number" step="any" min="0" placeholder="0.1"
+               class="flex-1 bg-surface text-white rounded px-3 py-2 border border-gray-600 focus:border-accent focus:outline-none">
+        <select id="dose-unit" class="bg-surface text-accent rounded px-2 py-2 border border-gray-600 text-sm">
+          <option value="mcg/kg/min">mcg/kg/min</option>
+          <option value="mcg/min">mcg/min</option>
+          <option value="mg/hr">mg/hr</option>
+          <option value="mg/min">mg/min</option>
+          <option value="mcg/hr">mcg/hr</option>
+          <option value="units/min">units/min</option>
+          <option value="units/kg/hr">units/kg/hr</option>
+          <option value="mcg/kg/hr">mcg/kg/hr</option>
+          <option value="mg/kg/hr">mg/kg/hr</option>
+        </select>
+      </div>
+      <div id="dose-recommend" class="hidden text-xs mt-2 rounded px-2 py-1 bg-surface border border-gray-600">
+        <span class="text-gray-400">Recommended:</span>
+        <span id="dose-recommend-range" class="text-accent font-medium"></span>
+      </div>
+      <span class="solve-badge hidden text-xs text-yellow-400 mt-1 inline-block">← Calculated</span>
+      <div id="dose-warning" class="hidden text-xs mt-1 rounded px-2 py-1"></div>
+    </div>
+
+    <!-- Concentration -->
+    <div class="bg-card rounded-lg p-4" data-field="concentration">
+      <label class="block text-xs text-gray-400 uppercase tracking-wider mb-1">Concentration</label>
+      <div class="flex gap-2 items-center">
+        <input id="conc-amount" type="number" step="any" min="0" placeholder="4"
+               class="flex-1 bg-surface text-white rounded px-3 py-2 border border-gray-600 focus:border-accent focus:outline-none">
+        <span class="text-gray-400 text-sm">mg in</span>
+        <input id="conc-volume" type="number" step="any" min="0" placeholder="250"
+               class="flex-1 bg-surface text-white rounded px-3 py-2 border border-gray-600 focus:border-accent focus:outline-none">
+        <span class="text-gray-400 text-sm">mL</span>
+      </div>
+      <p id="conc-calculated" class="text-xs text-gray-500 mt-1"></p>
+      <span class="solve-badge hidden text-xs text-yellow-400 mt-1 inline-block">← Calculated</span>
+    </div>
+
+    <!-- IV Rate (Result) -->
+    <div id="result-card" class="bg-result rounded-lg p-5 text-center">
+      <label class="block text-xs text-blue-300 uppercase tracking-wider mb-1">IV Rate</label>
+      <div class="flex items-center justify-center gap-2">
+        <input id="ivrate-input" type="number" step="any" min="0" placeholder="—"
+               class="w-32 bg-transparent text-white text-3xl font-bold text-center border-b-2 border-blue-400 focus:border-accent focus:outline-none">
+        <span class="text-blue-300 text-lg">mL/hr</span>
+      </div>
+      <span class="solve-badge hidden text-xs text-yellow-400 mt-2 inline-block">← Calculated</span>
+    </div>
+
+    <!-- Titration Buttons -->
+    <div class="flex gap-2 justify-center">
+      <button id="titrate-down" class="bg-card hover:bg-gray-700 text-red-400 font-semibold px-6 py-2 rounded-lg transition">
+        − step
+      </button>
+      <button id="titrate-up" class="bg-card hover:bg-gray-700 text-green-400 font-semibold px-6 py-2 rounded-lg transition">
+        + step
+      </button>
+    </div>
+
+    <!-- Show Toggle -->
+    <div class="text-center">
+      <button id="show-toggle" class="text-accent text-sm underline hover:text-blue-300 transition">
+        Show work ▼
+      </button>
+    </div>
+
+    <!-- Show Panel (hidden by default) -->
+    <div id="show-panel" class="hidden bg-card rounded-lg overflow-hidden">
+      <!-- Tabs -->
+      <div class="flex border-b border-gray-600">
+        <button class="show-tab flex-1 py-2 text-sm text-center text-accent border-b-2 border-accent" data-tab="breakdown">
+          Calculation
+        </button>
+        <button class="show-tab flex-1 py-2 text-sm text-center text-gray-400 border-b-2 border-transparent hover:text-gray-200" data-tab="titration">
+          Titration Table
+        </button>
+      </div>
+
+      <!-- Breakdown Tab -->
+      <div id="tab-breakdown" class="show-tab-content p-4">
+        <pre id="breakdown-content" class="text-sm text-gray-300 whitespace-pre-wrap font-mono"></pre>
+      </div>
+
+      <!-- Titration Table Tab -->
+      <div id="tab-titration" class="show-tab-content p-4 hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-gray-400 text-xs uppercase">
+                <th class="text-left py-1">Dose</th>
+                <th class="text-center py-1">Time</th>
+                <th class="text-right py-1">IV Rate (mL/hr)</th>
+              </tr>
+            </thead>
+            <tbody id="titration-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="mt-8 text-center text-xs text-gray-600">
+    <p>For clinical reference only — verify with institutional protocols</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+drug_name,concentration_mg,volume_mL,dose_min,dose_max,dose_unit,titration_step,titration_interval_min
+Norepinephrine,4,250,0.02,0.5,mcg/kg/min,0.02,5
+Epinephrine,4,250,0.01,0.2,mcg/kg/min,0.01,5
+Dopamine,400,250,2,20,mcg/kg/min,2,10
+Dobutamine,250,250,2.5,20,mcg/kg/min,2.5,10
+Vasopressin,20,100,0.01,0.04,units/min,0.005,15
+Phenylephrine,10,500,10,200,mcg/min,10,5
+Milrinone,20,100,0.375,0.75,mcg/kg/min,0.125,15
+Amiodarone,450,250,0.5,1,mg/min,0.25,30
+Nitroglycerin,50,250,5,200,mcg/min,5,3
+Diltiazem,125,125,5,15,mg/hr,2.5,15

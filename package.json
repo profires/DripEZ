@@ -1,0 +1,13 @@
+{
+  "name": "dripez",
+  "version": "1.0.0",
+  "description": "IV Drip Rate Calculator",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "vitest": "^3.1.1"
+  }
+}
